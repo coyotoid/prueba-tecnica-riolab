@@ -1,0 +1,29 @@
+<h1 class="text-xl text-green-400 mb-1">results</h1>
+<p class="text-zinc-500 text-sm mb-6"><%= @quiz.title %></p>
+
+<div class="border border-zinc-800 p-6 text-center mb-8">
+  <p class="text-4xl text-green-400 font-bold"><%= @attempt.score_percentage %>%</p>
+  <p class="text-zinc-500 text-sm mt-2"><%= @attempt.score %>/<%= @quiz.total_questions %> correct</p>
+</div>
+
+<% @attempt.answers.includes(question: :options, option: {}).each_with_index do |answer, i| %>
+  <div class="border-l-2 <%= answer.correct? ? 'border-green-600' : 'border-red-600' %> pl-4 mb-4">
+    <p class="text-zinc-200">
+      <span class="text-zinc-500"><%= i + 1 %>.</span>
+      <%= answer.question.body %>
+      <span class="ml-1"><%= answer.correct? ? "✓" : "✗" %></span>
+    </p>
+    <p class="text-sm mt-1">
+      <span class="text-zinc-500">your answer:</span>
+      <span class="<%= answer.correct? ? 'text-green-400' : 'text-red-400' %>"><%= answer.option.body %></span>
+    </p>
+    <% unless answer.correct? %>
+      <p class="text-sm">
+        <span class="text-zinc-500">correct:</span>
+        <span class="text-green-400"><%= answer.question.correct_option&.body %></span>
+      </p>
+    <% end %>
+  </div>
+<% end %>
+
+<p class="mt-6"><%= link_to "← back to quizzes", player_quizzes_path, class: "text-zinc-500 hover:text-zinc-300 text-sm no-underline" %></p>

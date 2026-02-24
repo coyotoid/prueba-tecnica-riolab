@@ -1,0 +1,65 @@
+<div class="mb-6">
+  <h1 class="text-xl text-zinc-200"><%= @quiz.title %></h1>
+  <p class="text-zinc-500 text-sm mt-1"><%= @quiz.description %></p>
+  <p class="mt-2">
+    <span class="<%= @quiz.published? ? 'text-green-400' : 'text-yellow-500' %> text-sm">[<%= @quiz.status %>]</span>
+  </p>
+</div>
+
+<% if @quiz.cover_image.attached? %>
+  <div class="mb-4">
+    <%= image_tag @quiz.cover_image, width: 300, class: "border border-zinc-800" %>
+  </div>
+<% end %>
+
+<div class="flex gap-3 text-sm mb-8">
+  <%= link_to "edit", edit_admin_quiz_path(@quiz), class: "text-zinc-500 hover:text-zinc-300 no-underline" %>
+  <% if @quiz.draft? %>
+    <% if @quiz.publishable? %>
+      · <%= button_to "publish", publish_admin_quiz_path(@quiz), method: :patch, class: "text-green-400 hover:text-green-300 bg-transparent border-0 cursor-pointer font-mono text-sm p-0" %>
+    <% else %>
+      · <span class="text-zinc-600" title="Add at least one question with a correct answer to publish">publish</span>
+    <% end %>
+  <% end %>
+  · <%= link_to "rm", admin_quiz_path(@quiz), data: { turbo_method: :delete, turbo_confirm: "Are you sure?" }, class: "text-zinc-500 hover:text-red-400 no-underline" %>
+  · <%= link_to "back", admin_quizzes_path, class: "text-zinc-500 hover:text-zinc-300 no-underline" %>
+</div>
+
+<div class="flex justify-between items-center mb-4">
+  <h2 class="text-sm text-zinc-500">questions (<%= @quiz.total_questions %>)</h2>
+  <%= link_to "+ add", new_admin_quiz_question_path(@quiz), class: "px-3 py-1 border border-green-700 text-green-400 text-sm hover:bg-green-950 no-underline" %>
+</div>
+
+<% @quiz.questions.each_with_index do |question, i| %>
+  <div class="border border-zinc-800 p-4 mb-3">
+    <div class="flex justify-between">
+      <span class="text-zinc-200"><span class="text-zinc-500"><%= i + 1 %>.</span> <%= question.body %></span>
+      <span class="text-sm">
+        <%= link_to "edit", edit_admin_quiz_question_path(@quiz, question), class: "text-zinc-500 hover:text-zinc-300 no-underline" %> ·
+        <%= link_to "rm", admin_quiz_question_path(@quiz, question), data: { turbo_method: :delete, turbo_confirm: "Delete?" }, class: "text-zinc-500 hover:text-red-400 no-underline" %>
+      </span>
+    </div>
+
+    <% if question.media.attached? %>
+      <div class="mt-2">
+        <% if question.media.content_type.start_with?("image") %>
+          <%= image_tag question.media, width: 200, class: "border border-zinc-800" %>
+        <% elsif question.media.content_type.start_with?("video") %>
+          <%= video_tag url_for(question.media), controls: true, width: 300 %>
+        <% end %>
+      </div>
+    <% end %>
+
+    <div class="mt-2 text-sm">
+      <% question.options.each do |option| %>
+        <div class="py-0.5">
+          <% if option.correct? %>
+            <span class="text-green-400">→ <%= option.body %></span>
+          <% else %>
+            <span class="text-zinc-500">  <%= option.body %></span>
+          <% end %>
+        </div>
+      <% end %>
+    </div>
+  </div>
+<% end %>

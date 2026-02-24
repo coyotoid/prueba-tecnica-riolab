@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quiz App</title>
+  <%= csrf_meta_tags %>
+  <%= csp_meta_tag %>
+  <%= stylesheet_link_tag "tailwind", "data-turbo-track": "reload" %>
+  <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
+  <%= javascript_importmap_tags %>
+</head>
+<body class="bg-zinc-950 text-zinc-300 font-mono min-h-screen">
+  <nav class="border-b border-zinc-800 px-6 py-3 flex items-center justify-between">
+    <%= link_to "~/quiz_app", root_path, class: "text-green-400 font-bold no-underline hover:text-green-300" %>
+    <div class="flex items-center gap-4 text-sm">
+      <% if authenticated? %>
+        <span class="text-zinc-500"><%= Current.user.email_address %> <span class="text-yellow-500">[<%= Current.user.role %>]</span></span>
+        <% if Current.user.admin? %>
+          <%= link_to "quizzes", admin_quizzes_path, class: "text-green-400 hover:text-green-300 no-underline" %>
+        <% else %>
+          <%= link_to "quizzes", player_quizzes_path, class: "text-green-400 hover:text-green-300 no-underline" %>
+        <% end %>
+        <%= button_to "logout", session_path, method: :delete, class: "text-zinc-500 hover:text-red-400 bg-transparent border-0 cursor-pointer font-mono text-sm p-0" %>
+      <% else %>
+        <%= link_to "login", new_session_path, class: "text-green-400 hover:text-green-300 no-underline" %>
+        <%= link_to "signup", new_registration_path, class: "text-green-400 hover:text-green-300 no-underline" %>
+      <% end %>
+    </div>
+  </nav>
+
+  <main class="max-w-3xl mx-auto px-6 py-8">
+    <% if notice %>
+      <div class="mb-6 px-4 py-2 border border-green-800 text-green-400 text-sm">✓ <%= notice %></div>
+    <% end %>
+    <% if alert %>
+      <div class="mb-6 px-4 py-2 border border-red-800 text-red-400 text-sm">✗ <%= alert %></div>
+    <% end %>
+    <%= yield %>
+  </main>
+</body>
+</html>

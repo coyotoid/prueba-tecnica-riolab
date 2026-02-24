@@ -1,0 +1,37 @@
+<div class="flex justify-between items-center mb-6">
+  <h1 class="text-xl text-green-400">~/quizzes</h1>
+  <%= link_to "+ new", new_admin_quiz_path, class: "px-3 py-1 border border-green-700 text-green-400 text-sm hover:bg-green-950 no-underline" %>
+</div>
+
+<% if @quizzes.any? %>
+  <table class="w-full text-sm">
+    <thead>
+      <tr class="border-b border-zinc-800 text-zinc-500 text-left">
+        <th class="py-2">title</th>
+        <th class="py-2">status</th>
+        <th class="py-2">questions</th>
+        <th class="py-2">actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @quizzes.each do |quiz| %>
+        <tr class="border-b border-zinc-900 hover:bg-zinc-900">
+          <td class="py-2"><%= link_to quiz.title, admin_quiz_path(quiz), class: "text-zinc-200 hover:text-green-400 no-underline" %></td>
+          <td class="py-2">
+            <span class="<%= quiz.published? ? 'text-green-400' : 'text-yellow-500' %>"><%= quiz.status %></span>
+          </td>
+          <td class="py-2 text-zinc-500"><%= quiz.total_questions %></td>
+          <td class="py-2">
+            <%= link_to "edit", edit_admin_quiz_path(quiz), class: "text-zinc-500 hover:text-zinc-300 no-underline" %>
+            <% if quiz.publishable? %>
+              · <%= button_to "publish", publish_admin_quiz_path(quiz), method: :patch, class: "text-green-400 hover:text-green-300 bg-transparent border-0 cursor-pointer font-mono text-sm p-0" %>
+            <% end %>
+            · <%= link_to "rm", admin_quiz_path(quiz), data: { turbo_method: :delete, turbo_confirm: "Are you sure?" }, class: "text-zinc-500 hover:text-red-400 no-underline" %>
+          </td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+<% else %>
+  <p class="text-zinc-500">no quizzes yet. create your first one.</p>
+<% end %>

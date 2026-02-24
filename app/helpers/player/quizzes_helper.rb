@@ -1,0 +1,2 @@
+module Player::QuizzesHelper
+end

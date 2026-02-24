@@ -1,0 +1,42 @@
+<h1 class="text-xl text-green-400 mb-2">$ edit question</h1>
+<p class="text-zinc-500 text-sm mb-6">quiz: <%= @quiz.title %></p>
+
+<%= form_with model: [@quiz, @question], url: admin_quiz_question_path(@quiz, @question), method: :patch, class: "space-y-4 max-w-lg" do |f| %>
+  <% if @question.errors.any? %>
+    <div class="border border-red-800 px-4 py-2 text-red-400 text-sm">
+      <% @question.errors.full_messages.each do |msg| %>
+        <p>✗ <%= msg %></p>
+      <% end %>
+    </div>
+  <% end %>
+
+  <div>
+    <label class="block text-zinc-500 text-sm mb-1">question</label>
+    <%= f.text_area :body, rows: 2, required: true, class: "w-full bg-zinc-900 border border-zinc-700 px-3 py-2 text-zinc-200 font-mono text-sm focus:outline-none focus:border-green-600" %>
+  </div>
+
+  <div>
+    <label class="block text-zinc-500 text-sm mb-1">media (optional)</label>
+    <%= f.file_field :media, accept: "image/*,video/*", class: "text-sm text-zinc-400" %>
+    <% if @question.media.attached? %>
+      <span class="text-zinc-600 text-xs">current: <%= @question.media.filename %></span>
+    <% end %>
+  </div>
+
+  <fieldset class="border border-zinc-800 p-4">
+    <legend class="text-zinc-500 text-sm px-2">options (select correct)</legend>
+
+    <%= f.fields_for :options do |of| %>
+      <div class="flex items-center gap-3 py-1">
+        <%= of.hidden_field :id if of.object.persisted? %>
+        <%= radio_button_tag :correct_option, of.index, of.object.correct?, class: "accent-green-500" %>
+        <%= of.text_field :body, placeholder: "option #{of.index + 1}", required: true, class: "flex-1 bg-zinc-900 border border-zinc-700 px-3 py-1 text-zinc-200 font-mono text-sm focus:outline-none focus:border-green-600" %>
+      </div>
+    <% end %>
+  </fieldset>
+
+  <div class="flex gap-3">
+    <%= f.submit "save", class: "px-4 py-2 bg-green-800 text-green-200 border border-green-700 font-mono text-sm cursor-pointer hover:bg-green-700" %>
+    <%= link_to "cancel", admin_quiz_path(@quiz), class: "px-4 py-2 text-zinc-500 hover:text-zinc-300 no-underline text-sm leading-8" %>
+  </div>
+<% end %>
